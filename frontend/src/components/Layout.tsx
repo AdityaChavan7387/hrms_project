@@ -32,51 +32,63 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuthStore();
 
   const handleLogout = () => { logout(); navigate('/login'); };
-
   const filteredNav = navItems.filter(item => user && item.roles.includes(user.role));
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0a0f1e]">
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#06091a', position: 'relative' }}>
+      {/* Animated background orbs */}
+      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+        <div style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, #6366f1, #4f46e5)', filter: 'blur(120px)', opacity: 0.06, top: -100, left: -100, animation: 'orbFloat1 12s ease-in-out infinite' }} />
+        <div style={{ position: 'absolute', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, #8b5cf6, #7c3aed)', filter: 'blur(100px)', opacity: 0.05, bottom: -80, right: '20%', animation: 'orbFloat2 15s ease-in-out infinite' }} />
+        <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, #3b82f6, #2563eb)', filter: 'blur(80px)', opacity: 0.04, top: '40%', right: -50, animation: 'orbFloat3 10s ease-in-out infinite' }} />
+        <style>{`
+          @keyframes orbFloat1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-40px)} }
+          @keyframes orbFloat2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,30px)} }
+          @keyframes orbFloat3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,-20px)} }
+        `}</style>
+      </div>
+
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-16'} flex-shrink-0 transition-all duration-300 flex flex-col border-r border-slate-800 bg-[#0d1526]`}>
+      <aside style={{ width: sidebarOpen ? 240 : 64, flexShrink: 0, transition: 'width 0.3s', display: 'flex', flexDirection: 'column', borderRight: '1px solid rgba(51,65,85,0.4)', background: 'rgba(10,15,30,0.85)', backdropFilter: 'blur(20px)', position: 'relative', zIndex: 10 }}>
         {/* Logo */}
-        <div className="h-16 flex items-center px-4 border-b border-slate-800">
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: sidebarOpen ? '0 16px' : '0', justifyContent: sidebarOpen ? 'flex-start' : 'center', borderBottom: '1px solid rgba(51,65,85,0.3)' }}>
           {sidebarOpen ? (
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
-                <span className="text-white font-bold text-sm font-display">H</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg,#6366f1,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ color: 'white', fontWeight: 800, fontSize: 13, fontFamily: 'Sora,sans-serif' }}>H</span>
               </div>
               <div>
-                <div className="font-bold text-white text-sm font-display tracking-wide">HRMS</div>
-                <div className="text-xs text-slate-500">Management System</div>
+                <div style={{ fontWeight: 700, color: 'white', fontSize: 13, fontFamily: 'Sora,sans-serif', letterSpacing: '0.03em' }}>HRMS</div>
+                <div style={{ fontSize: 10, color: '#475569', letterSpacing: '0.04em' }}>Management System</div>
               </div>
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center mx-auto">
-              <span className="text-white font-bold text-sm">H</span>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg,#6366f1,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ color: 'white', fontWeight: 800, fontSize: 13 }}>H</span>
             </div>
           )}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4 px-2">
+        <nav style={{ flex: 1, overflowY: 'auto', padding: '8px 8px', scrollbarWidth: 'none' }}>
           {filteredNav.map((item) => {
             const active = location.pathname === item.path;
             return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-all duration-200 group
-                  ${active
-                    ? 'bg-primary-600/20 text-primary-400 border border-primary-600/30'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-                  }`}
+              <Link key={item.path} to={item.path} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: sidebarOpen ? '9px 12px' : '9px', justifyContent: sidebarOpen ? 'flex-start' : 'center',
+                borderRadius: 10, marginBottom: 2, textDecoration: 'none', transition: 'all 0.15s',
+                background: active ? 'rgba(99,102,241,0.15)' : 'transparent',
+                border: active ? '1px solid rgba(99,102,241,0.25)' : '1px solid transparent',
+                color: active ? '#818cf8' : '#64748b',
+              }}
+                onMouseEnter={e => { if (!active) { (e.currentTarget as HTMLElement).style.background = 'rgba(30,41,59,0.5)'; (e.currentTarget as HTMLElement).style.color = '#94a3b8'; } }}
+                onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#64748b'; } }}
               >
-                <item.icon size={18} className="flex-shrink-0" />
+                <item.icon size={16} style={{ flexShrink: 0 }} />
                 {sidebarOpen && (
                   <>
-                    <span className="text-sm font-medium flex-1">{item.label}</span>
-                    {active && <ChevronRight size={14} className="text-primary-400" />}
+                    <span style={{ fontSize: 13, fontWeight: 500, flex: 1 }}>{item.label}</span>
+                    {active && <ChevronRight size={12} />}
                   </>
                 )}
               </Link>
@@ -85,49 +97,56 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </nav>
 
         {/* User */}
-        {sidebarOpen && (
-          <div className="p-4 border-t border-slate-800">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+        {sidebarOpen ? (
+          <div style={{ padding: '12px 12px', borderTop: '1px solid rgba(51,65,85,0.3)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>
                 {user?.employee?.firstName?.[0] || user?.email?.[0]?.toUpperCase()}
               </div>
-              <div className="min-w-0">
-                <div className="text-sm font-medium text-slate-200 truncate">
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: '#e2e8f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {user?.employee ? `${user.employee.firstName} ${user.employee.lastName}` : user?.email}
                 </div>
-                <div className="text-xs text-slate-500">{user?.role}</div>
+                <div style={{ fontSize: 10, color: '#6366f1', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>{user?.role}</div>
               </div>
             </div>
-            <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-slate-400 hover:text-red-400 hover:bg-red-900/20 rounded-lg transition-all">
+            <button onClick={handleLogout} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', fontSize: 12, color: '#475569', background: 'none', border: 'none', borderRadius: 8, cursor: 'pointer', transition: 'all 0.15s' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#f87171'; (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.08)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#475569'; (e.currentTarget as HTMLElement).style.background = 'none'; }}>
+              <LogOut size={13} /> Sign out
+            </button>
+          </div>
+        ) : (
+          <div style={{ padding: '12px 8px', borderTop: '1px solid rgba(51,65,85,0.3)', display: 'flex', justifyContent: 'center' }}>
+            <button onClick={handleLogout} style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: '#475569' }}>
               <LogOut size={14} />
-              Sign out
             </button>
           </div>
         )}
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative', zIndex: 1 }}>
         {/* Topbar */}
-        <header className="h-16 flex items-center justify-between px-6 border-b border-slate-800 bg-[#0d1526]/50 backdrop-blur-sm flex-shrink-0">
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="text-slate-400 hover:text-white transition-colors">
-            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+        <header style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid rgba(51,65,85,0.3)', background: 'rgba(10,15,30,0.6)', backdropFilter: 'blur(20px)', flexShrink: 0 }}>
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} style={{ color: '#475569', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+            {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
 
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input placeholder="Search..." className="input pl-9 w-48 py-1.5 text-xs" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ position: 'relative' }}>
+              <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#334155' }} />
+              <input placeholder="Search..." className="input" style={{ paddingLeft: 32, width: 180, height: 34, fontSize: 12 }} />
             </div>
-            <button className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all relative">
-              <Bell size={16} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-500 rounded-full"></span>
+            <button style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', background: 'rgba(15,23,42,0.5)', border: '1px solid rgba(51,65,85,0.3)', borderRadius: 8, cursor: 'pointer', position: 'relative' }}>
+              <Bell size={15} />
+              <span style={{ position: 'absolute', top: 7, right: 7, width: 6, height: 6, background: '#6366f1', borderRadius: '50%' }} />
             </button>
           </div>
         </header>
 
-        {/* Page */}
-        <main className="flex-1 overflow-y-auto p-6">
+        {/* Page content */}
+        <main style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
           {children}
         </main>
       </div>
